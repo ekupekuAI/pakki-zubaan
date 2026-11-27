@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #fff8ec;
+  --color-sand: #f6e7c8;
+  --color-marigold: #f59e0b;
+  --color-terracotta: #c2552d;
+  --color-leaf: #2f8f5b;
+  --color-indigo: #1e3a5f;
+  --font-sans: "Mukta", "Noto Sans Devanagari", "Noto Sans Telugu", system-ui, sans-serif;
+  --font-te: "Noto Sans Telugu", "Mukta", system-ui, sans-serif;
+}
+
+html,
+body {
+  background: var(--color-cream);
+  color: var(--color-indigo);
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* Block-print border: a row of terracotta and marigold dots. */
+.blockprint {
+  height: 14px;
+  background-image:
+    radial-gradient(circle at 7px 7px, var(--color-terracotta) 3px, transparent 3.5px),
+    radial-gradient(circle at 19px 7px, var(--color-marigold) 3px, transparent 3.5px);
+  background-size: 24px 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

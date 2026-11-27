@@ -1,0 +1,12 @@
+{
+  "name": "पक्की ज़ुबान · Pakki Zubaan",
+  "short_name": "पक्की ज़ुबान",
+  "description": "A spoken record of the wage you were promised.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF8EC",
+  "theme_color": "#FFF8EC",
+  "lang": "hi",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

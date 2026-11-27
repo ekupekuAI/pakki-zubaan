@@ -1,0 +1,14 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      # Optional. The app starts and works without it.
+      HELPLINE_WHATSAPP: ${HELPLINE_WHATSAPP:-}
+    volumes:
+      - pz-data:/data
+    restart: unless-stopped
+
+volumes:
+  pz-data:
