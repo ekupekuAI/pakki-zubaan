@@ -173,26 +173,16 @@ export async function newDeal(ctx: Ctx, preset?: Contact) {
     return
   }
 
-  // 3. The contractor's own "haan, pakka". Optional, because he may refuse.
-  await io.say(s.askContractor)
-  const ch = await io.hear({ record: true })
-  const contractorConfirmed = !!ch.text && !isSkip(ch.text) && parseYesNo(ch.text) === true
-
-  // 4. A witness, the way spoken deals are trusted in real life.
-  await io.say(s.askWitness)
-  const wh = await io.hear({ record: true })
-  const witnessWords = wh.text && !isSkip(wh.text) ? wh.text.split(/\s+/).filter((w) => parseYesNo(w) === null).join(' ') : ''
-  const witness = cleanName(witnessWords)
-
   // On phones that cannot record while recognising, take the clip separately.
   if (!dealBlob && ctx.recordSeparately()) {
     await io.say(s.recordAgain)
     dealBlob = await io.record()
   }
 
-  const clips = (
-    await Promise.all([keepClip(dealBlob, 'deal'), keepClip(contractorConfirmed ? ch.blob : undefined, 'contractor'), keepClip(witness ? wh.blob : undefined, 'witness')])
-  ).filter((c): c is Clip => !!c)
+  // The contractor's own "yes" is not asked here. It is an optional button on
+  // the deal card, so saving a deal takes two turns: say it, confirm it.
+  const dealClip = await keepClip(dealBlob, 'deal')
+  const clips: Clip[] = dealClip ? [dealClip] : []
   const startedAt = Date.now()
   // A saved contact gives the deal a WhatsApp number for the slip.
   const contact = preset?.name === d.contractor ? preset : findContact(ctx.get().contacts, d.contractor)
@@ -203,20 +193,39 @@ export async function newDeal(ctx: Ctx, preset?: Contact) {
     startedAt,
     geo: await geo,
     transcript,
-    contractorConfirmed,
-    witness: witness || undefined,
+    contractorConfirmed: false,
     clips,
     days: [],
     advances: [],
-    seal: await sha256(JSON.stringify({ ...d, startedAt, clips: clips.map((c) => c.hash) })),
+    seal: await sealOf(d, startedAt, clips),
   }
   ctx.update((data) => ({ ...data, deals: [deal, ...data.deals.filter((x) => !x.sample)], activeDealId: deal.id }))
   io.draft(null)
   await io.say(s.saved)
 }
 
+/** The seal covers the terms and every clip, so an edited record can be detected. */
+const sealOf = (d: Draft, startedAt: number, clips: Clip[]) =>
+  sha256(JSON.stringify({ contractor: d.contractor, site: d.site, rate: d.rate, startedAt, clips: clips.map((c) => c.hash) }))
+
 const changeActive = (ctx: Ctx, fn: (deal: Deal) => Deal) =>
   ctx.update((data) => ({ ...data, deals: data.deals.map((x) => (x.id === data.activeDealId ? fn(x) : x)) }))
+
+/** Optional: the contractor says "yes" in his own voice, added to a deal already saved. */
+export async function contractorYes(ctx: Ctx) {
+  const { io, s } = ctx
+  const deal = activeDeal(ctx.get())
+  if (!deal || deal.sample) return io.say(s.noDeal)
+  await io.say(s.askContractor)
+  const h = await io.hear({ record: true })
+  if (h.error === 'blocked') return io.say(s.micBlocked)
+  if (!h.text || isSkip(h.text) || parseYesNo(h.text) !== true) return io.say(s.contractorSkipped)
+  const clip = await keepClip(h.blob, 'contractor')
+  const clips = clip ? [...deal.clips, clip] : deal.clips
+  const seal = await sealOf(deal, deal.startedAt, clips)
+  changeActive(ctx, (x) => ({ ...x, contractorConfirmed: true, clips, seal }))
+  await io.say(s.contractorDone)
+}
 
 export async function checkin(ctx: Ctx, first?: Heard) {
   const { io, s } = ctx

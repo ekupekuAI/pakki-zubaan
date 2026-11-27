@@ -3,9 +3,9 @@ import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import type { Data, Deal, Draft, Lang } from './types'
 import { activeDeal, backup, helplineNumber, load, save } from './lib/store'
 import { LANGS, strings } from './lib/strings'
-import { canRecognize, canRecord, listenOnce, recordOnly, speak, stopListening, stopSpeaking, type Heard } from './lib/speech'
+import { canRecognize, canRecord, listenOnce, recordOnly, speak, stopListening, stopSpeaking, watchVoice, type Heard } from './lib/speech'
 import { slipText, shareWithClips, whatsappLink } from './lib/share'
-import { addContactByVoice, advance, checkin, complaint, fromHome, newDeal, payday, saveContact, type Ctx, type Option } from './flows'
+import { addContactByVoice, checkin, complaint, contractorYes, fromHome, newDeal, payday, saveContact, type Ctx, type Option } from './flows'
 import { cleanPhone } from './lib/parse'
 import { Scene } from './components/Scene'
 import { Icon, type IconName } from './components/Icon'
@@ -40,7 +40,10 @@ export default function App() {
   const s = strings(lang)
   const deal = activeDeal(data)
 
-  const update = useCallback((fn: (d: Data) => Data) => {
+  const [voiceMissing, setVoiceMissing] = useState(false)
+  useEffect(() => watchVoice(s.speechLang, setVoiceMissing), [s.speechLang])
+
+  const update =useCallback((fn: (d: Data) => Data) => {
     const next = fn(dataRef.current)
     dataRef.current = next
     save(next)
@@ -202,13 +205,13 @@ export default function App() {
     }
   }
 
+  // Four things a worker does. Advance and the old records still work by voice
+  // ("advance liya", "purane"), and the record opens from the deal card.
   const actions: { icon: IconName; label: string; flow: (ctx: Ctx) => unknown }[] = [
-    { icon: 'deal', label: s.ui.newDeal, flow: newDeal },
     { icon: 'sun', label: s.ui.today, flow: (c) => checkin(c) },
-    { icon: 'coin', label: s.ui.advance, flow: (c) => advance(c) },
     { icon: 'rupee', label: s.ui.payday, flow: payday },
+    { icon: 'deal', label: s.ui.newDeal, flow: newDeal },
     { icon: 'alert', label: s.ui.complaint, flow: complaint },
-    { icon: 'clock', label: s.ui.history, flow: (c) => c.io.openHistory() },
   ]
 
   return (
@@ -266,7 +269,7 @@ export default function App() {
               </header>
 
               <div className="flex flex-1 flex-col gap-4 px-4 pb-4 pt-3">
-                {draft ? <DraftCard draft={draft} s={s} /> : deal && <DealCard deal={deal} lang={lang} s={s} flash={flash} onShare={() => setShare({ deal, complaint: false })} />}
+                {draft ? <DraftCard draft={draft} s={s} /> : deal && <DealCard deal={deal} lang={lang} s={s} flash={flash} onShare={() => setShare({ deal, complaint: false })} onOpen={() => setShowHistory(true)} onContractorYes={() => void run(contractorYes)} />}
 
                 {!draft && (
                   <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
@@ -322,6 +325,7 @@ export default function App() {
                   </form>
                 )}
                 {!canRecognize && !DEBUG && <p className="rounded-2xl bg-terracotta/10 px-4 py-2 text-base text-terracotta">{s.ui.noVoice}</p>}
+                {voiceMissing && !DEBUG && <p className="rounded-2xl bg-terracotta/10 px-4 py-2 text-base text-terracotta">{s.ui.noSpeaker}</p>}
 
                 <div className="mt-auto flex flex-col items-center pt-2">
                   <div className="relative grid h-32 w-32 place-items-center">
@@ -343,10 +347,10 @@ export default function App() {
                   <p className="text-lg text-indigo/70">{phase === 'listening' ? s.ui.listening : phase === 'speaking' ? s.ui.speaking : s.ui.tapToTalk}</p>
                 </div>
 
-                <nav className="grid grid-cols-3 gap-2">
+                <nav className="grid grid-cols-2 gap-2">
                   {actions.map((a) => (
-                    <button key={a.label} onClick={() => void run(a.flow)} className="flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-2xl border border-sand bg-white/70 px-1 text-base font-semibold active:scale-95">
-                      <Icon name={a.icon} className="text-terracotta" />
+                    <button key={a.label} onClick={() => void run(a.flow)} className="flex min-h-16 items-center justify-center gap-2 rounded-2xl border border-sand bg-white/70 px-2 text-xl font-semibold active:scale-95">
+                      <Icon name={a.icon} size={28} className="shrink-0 text-terracotta" />
                       {a.label}
                     </button>
                   ))}

@@ -26,12 +26,24 @@ function TallyMarks({ deal }: { deal: Deal }) {
   )
 }
 
-export function DealCard({ deal, lang, s, flash, onShare }: { deal: Deal; lang: Lang; s: Strings; flash: number; onShare: () => void }) {
+interface DealCardProps {
+  deal: Deal
+  lang: Lang
+  s: Strings
+  flash: number
+  onShare: () => void
+  /** Open the record: the clips and the seal. */
+  onOpen: () => void
+  /** Record the contractor's own "yes" for this deal. */
+  onContractorYes: () => void
+}
+
+export function DealCard({ deal, lang, s, flash, onShare, onOpen, onContractorYes }: DealCardProps) {
   const t = tally(deal)
   const u = s.ui
   return (
     <section className="rounded-3xl border border-sand bg-white/70 p-4 shadow-sm">
-      <div className="flex items-start justify-between gap-3">
+      <button onClick={onOpen} aria-label={u.history} className="flex w-full items-start justify-between gap-3 text-left">
         <div className="min-w-0">
           <p className="truncate text-2xl font-bold leading-tight">{deal.contractor || u.contractor}</p>
           <p className="truncate text-lg text-indigo/70">{deal.site || '—'}</p>
@@ -40,14 +52,20 @@ export function DealCard({ deal, lang, s, flash, onShare }: { deal: Deal; lang: 
           <p className="text-2xl font-bold text-terracotta">₹{deal.rate}</p>
           <p className="text-base text-indigo/60">{u.perDay}</p>
         </div>
-      </div>
+      </button>
 
       <div className="mt-3 flex flex-wrap gap-2 text-base">
         {deal.sample && <span className="rounded-full bg-sand px-3 py-1 font-semibold">{u.sample}</span>}
-        <span className={`flex items-center gap-1 rounded-full px-3 py-1 ${deal.contractorConfirmed ? 'bg-leaf/15 text-leaf' : 'bg-sand text-indigo/60'}`}>
-          {deal.contractorConfirmed && <Icon name="check" size={18} />}
-          {deal.contractorConfirmed ? u.contractorYes : u.contractorNo}
-        </span>
+        {deal.contractorConfirmed || deal.sample ? (
+          <span className={`flex items-center gap-1 rounded-full px-3 py-1 ${deal.contractorConfirmed ? 'bg-leaf/15 text-leaf' : 'bg-sand text-indigo/60'}`}>
+            {deal.contractorConfirmed && <Icon name="check" size={18} />}
+            {deal.contractorConfirmed ? u.contractorYes : u.contractorNo}
+          </span>
+        ) : (
+          <button onClick={onContractorYes} className="flex min-h-11 items-center gap-1 rounded-full border border-dashed border-marigold bg-white px-3 py-1 font-semibold active:scale-95">
+            <Icon name="mic" size={18} className="text-terracotta" /> {u.getYes}
+          </button>
+        )}
         {deal.witness && (
           <span className="rounded-full bg-marigold/20 px-3 py-1">
             {u.witness}: {deal.witness}

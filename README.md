@@ -2,7 +2,7 @@
 
 A spoken record of the wage a daily-wage worker was promised.
 
-A construction worker hired at a labour chowk says the deal out loud ("Verma thekedar, Sector 62 site, 600 rupaye roz"). The app reads it back, the contractor can add his own "haan, pakka", and a co-worker can stand as witness. Each evening the worker says whether he worked a full or half day. On payday he asks "Mera kitna banta hai?" and the app speaks the amount due. If he is underpaid, "shikayat bhejo" sends the record to a helpline on WhatsApp.
+A construction worker hired at a labour chowk says the deal out loud ("Verma thekedar, Sector 62 site, 600 rupaye roz"). The app reads it back, and the contractor can add his own "haan, pakka" later with one tap. Each evening the worker says whether he worked a full or half day. On payday he asks "Mera kitna banta hai?" and the app speaks the amount due. If he is underpaid, "shikayat bhejo" sends the record to a helpline on WhatsApp.
 
 Built for the Scaler × Wispr Flow hackathon, "India Runs on Voice". Theme: livelihoods and small business.
 
@@ -35,7 +35,7 @@ All optional. Copy `.env.example` to `.env` to change them.
 ## The voice flow
 
 1. **New deal.** Say the contractor, the site and the daily rate in one sentence. The app reads it back and saves nothing until it hears "haan". Say "nahi" and it re-asks only the part that is wrong.
-2. **Contractor and witness.** The contractor says "haan, pakka"; a co-worker says his name as witness. Either can be skipped with "chhodo".
+2. **Contractor's yes (optional).** The deal is saved as soon as the worker confirms it. A button on the deal card records the contractor saying "haan, pakka" if he agrees to.
 3. **Daily check-in.** "Aaj poora din", "aadha din" or "nahi". "200 advance liya" logs an advance.
 4. **Payday.** "Mera kitna banta hai?" The app answers with days x rate - advances.
 5. **Complaint.** "Shikayat bhejo" prepares the slip for WhatsApp.
@@ -50,7 +50,7 @@ When voice fails twice (noise, a refused microphone), large tap chips appear. Th
 
 - **Screens:** React, Tailwind, Framer Motion, built with Vite. Installable on Android as a web app (Add to Home screen).
 - **Voice in:** the browser's Web Speech API (`hi-IN`, `te-IN`). **Voice out:** `speechSynthesis`.
-- **The record:** `MediaRecorder` keeps the audio clip of the deal, the contractor's yes and the witness. Each clip gets a SHA-256 fingerprint, and the deal gets a seal made from its terms and clip fingerprints, so an edited record can be detected.
+- **The record:** `MediaRecorder` keeps the audio clip of the deal and of the contractor's yes. Each clip gets a SHA-256 fingerprint, and the deal gets a seal made from its terms and clip fingerprints, so an edited record can be detected.
 - **Storage:** the phone is the source of truth. Deals are in `localStorage`, audio in IndexedDB, and a service worker caches the app, so logging days and checking the amount work with no internet.
 - **Server:** Express with SQLite (`node:sqlite`). It serves the app and keeps a text backup of each phone's deals. Audio is never uploaded.
 

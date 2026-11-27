@@ -207,7 +207,7 @@ export function detectIntent(text: string): Intent {
 
 /** Which part of the deal the worker says is wrong. */
 export function parseField(text: string): 'contractor' | 'site' | 'rate' | null {
-  if (has(text, [...W.rateWord, ...W.rupee, 'paisa', 'money', 'amount', 'पैसा', 'dabbulu', 'డబ్బు'])) return 'rate'
+  if (has(text, [...W.rateWord, ...W.rupee, 'paisa', 'paise', 'money', 'amount', 'पैसा', 'पैसे', 'dabbulu', 'dabbu', 'డబ్బు'])) return 'rate'
   if (has(text, [...W.site, ...W.place, 'jagah', 'place', 'location', 'जगह', 'chotu', 'చోటు'])) return 'site'
   if (has(text, [...W.nameWord, ...W.contractor])) return 'contractor'
   return null

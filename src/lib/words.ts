@@ -55,8 +55,8 @@ export const W = {
     'entha', 'enta', 'lekka', 'ravali', 'ఎంత', 'లెక్క', 'రావాలి',
   ],
   complaint: [
-    'shikayat', 'complaint', 'complain', 'report', 'unpaid', 'cheated', 'madad', 'help', 'शिकायत', 'कंप्लेंट', 'मदद',
-    'firyadu', 'phiryadu', 'ఫిర్యాదు', 'కంప్లైంట్', 'సహాయం',
+    'shikayat', 'complaint', 'complain', 'report', 'unpaid', 'cheated', 'madad', 'help', 'शिकायत', 'कंप्लेंट', 'कम्प्लेंट', 'कंप्लेन', 'कम्प्लेन', 'मदद',
+    'firyadu', 'phiryadu', 'ఫిర్యాదు', 'కంప్లైంట్', 'కంప్లెయింట్', 'కంప్లైన్', 'సహాయం',
   ],
   newDeal: ['naya', 'nayi', 'sauda', 'new', 'deal', 'agreement', 'नया', 'नई', 'सौदा', 'डील', 'kotha', 'kotta', 'oppandam', 'కొత్త', 'ఒప్పందం'],
   fix: ['undo', 'remove', 'delete', 'mistake', 'badlo', 'hatao', 'बदलो', 'हटाओ', 'marchu', 'teesey', 'మార్చు', 'తీసేయ్'],

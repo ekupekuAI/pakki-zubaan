@@ -18,6 +18,31 @@ export interface Heard {
 const NO_PARALLEL = 'pz.noParallel'
 const noParallel = () => localStorage.getItem(NO_PARALLEL) === '1'
 
+const norm = (l: string) => l.replace('_', '-').toLowerCase()
+const base = (l: string) => norm(l).split('-')[0]
+// Neural voices (Edge's "Natural", Chrome's "Google") sound far better than the old ones.
+const quality = (v: SpeechSynthesisVoice) => (/natural/i.test(v.name) ? 2 : /google/i.test(v.name) ? 1 : 0)
+
+/** The best voice this device has for a language: same region first, then same language. */
+export function voiceFor(speechLang: string): SpeechSynthesisVoice | undefined {
+  const all = window.speechSynthesis?.getVoices() ?? []
+  const best = (list: SpeechSynthesisVoice[]) => [...list].sort((a, b) => quality(b) - quality(a))[0]
+  return best(all.filter((v) => norm(v.lang) === norm(speechLang))) ?? best(all.filter((v) => base(v.lang) === base(speechLang)))
+}
+
+/**
+ * Tells the caller whether this device can speak a language, now and again whenever
+ * the browser's voice list changes (it loads late). An empty list means "not known yet".
+ */
+export function watchVoice(speechLang: string, onChange: (missing: boolean) => void): () => void {
+  const synth = window.speechSynthesis
+  if (!synth) return () => {}
+  const check = () => onChange(synth.getVoices().length > 0 && !voiceFor(speechLang))
+  check()
+  synth.addEventListener?.('voiceschanged', check)
+  return () => synth.removeEventListener?.('voiceschanged', check)
+}
+
 export function speak(text: string, speechLang: string): Promise<void> {
   return new Promise((resolve) => {
     const synth = window.speechSynthesis
@@ -25,7 +50,7 @@ export function speak(text: string, speechLang: string): Promise<void> {
     synth.cancel()
     const u = new SpeechSynthesisUtterance(text)
     u.lang = speechLang
-    const voice = synth.getVoices().find((v) => v.lang.replace('_', '-').toLowerCase() === speechLang.toLowerCase())
+    const voice = voiceFor(speechLang)
     if (voice) u.voice = voice
     u.rate = 0.95
     let done = false
