@@ -198,7 +198,7 @@ export function detectIntent(text: string): Intent {
   if (has(text, W.complaint)) return 'complaint'
   if (has(text, W.advance)) return 'advance'
   if (has(text, W.payday)) return 'payday'
-  if (has(text, W.fix) || (has(text, ['galat', 'गलत', 'ग़लत', 'tappu', 'తప్పు']) && !has(text, W.work))) return 'fix'
+  if (has(text, W.fix) || (has(text, ['galat', 'wrong', 'गलत', 'ग़लत', 'tappu', 'తప్పు']) && !has(text, W.work))) return 'fix'
   if (has(text, W.newDeal)) return 'newdeal'
   if (has(text, W.history)) return 'history'
   if (has(text, W.work) || has(text, W.full) || has(text, W.half) || has(text, W.off)) return 'checkin'
@@ -207,8 +207,8 @@ export function detectIntent(text: string): Intent {
 
 /** Which part of the deal the worker says is wrong. */
 export function parseField(text: string): 'contractor' | 'site' | 'rate' | null {
-  if (has(text, [...W.rateWord, ...W.rupee, 'paisa', 'पैसा', 'dabbulu', 'డబ్బు'])) return 'rate'
-  if (has(text, [...W.site, ...W.place, 'jagah', 'जगह', 'chotu', 'చోటు'])) return 'site'
+  if (has(text, [...W.rateWord, ...W.rupee, 'paisa', 'money', 'amount', 'पैसा', 'dabbulu', 'డబ్బు'])) return 'rate'
+  if (has(text, [...W.site, ...W.place, 'jagah', 'place', 'location', 'जगह', 'chotu', 'చోటు'])) return 'site'
   if (has(text, [...W.nameWord, ...W.contractor])) return 'contractor'
   return null
 }
@@ -235,7 +235,7 @@ export function parsePhone(text: string): string | null {
 
 /** A short spoken name: the first few words, without filler. */
 export function cleanName(text: string, maxWords = 2): string {
-  const drop = [...W.filler, ...W.nameWord, 'main', 'mera', 'hoon', 'hun', 'gawah', 'मैं', 'मेरा', 'हूँ', 'हूं', 'गवाह', 'nenu', 'naa', 'saakshi', 'నేను', 'నా', 'సాక్షి']
+  const drop = [...W.filler, ...W.nameWord, 'i', 'am', 'my', 'me', 'this', 'witness', 'main', 'mera', 'hoon', 'hun', 'gawah', 'मैं', 'मेरा', 'हूँ', 'हूं', 'गवाह', 'nenu', 'naa', 'saakshi', 'నేను', 'నా', 'సాక్షి']
   const words = tokensOf(text).filter((t) => !tokenIn(t, drop))
   return titleCase(words.slice(0, maxWords).join(' '))
 }

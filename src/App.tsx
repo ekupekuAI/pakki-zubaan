@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import type { Data, Deal, Draft, Lang } from './types'
 import { activeDeal, backup, helplineNumber, load, save } from './lib/store'
-import { strings } from './lib/strings'
+import { LANGS, strings } from './lib/strings'
 import { canRecognize, canRecord, listenOnce, recordOnly, speak, stopListening, stopSpeaking, type Heard } from './lib/speech'
 import { slipText, shareWithClips, whatsappLink } from './lib/share'
 import { addContactByVoice, advance, checkin, complaint, fromHome, newDeal, payday, saveContact, type Ctx, type Option } from './flows'
@@ -156,6 +156,20 @@ export default function App() {
     enterHome(true, l)
   }
 
+  // Switching language from the dropdown also re-writes the line on screen.
+  const changeLang = (l: Lang) => {
+    if (busy.current) return
+    update((d) => ({ ...d, lang: l }))
+    const st = strings(l)
+    setPrompt(dataRef.current.deals.some((d) => !d.sample) ? st.hint : st.noDeal)
+    setHeard('')
+    setShare(null)
+  }
+
+  useEffect(() => {
+    document.documentElement.lang = lang
+  }, [lang])
+
   const onMic = () => {
     if (phase === 'listening') return stopListening()
     if (phase === 'speaking') return stopSpeaking()
@@ -199,7 +213,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className={`mx-auto flex min-h-dvh max-w-md flex-col ${lang === 'te' ? 'font-te' : ''}`}>
+      <div lang={lang} className={`mx-auto flex min-h-dvh max-w-md flex-col ${lang === 'te' ? 'font-te' : ''}`}>
         <AnimatePresence mode="wait">
           {screen === 'splash' && (
             <motion.button key="splash" exit={{ opacity: 0 }} onClick={() => leaveSplash(true)} className="flex min-h-dvh w-full flex-col text-center" aria-label={s.title}>
@@ -217,13 +231,8 @@ export default function App() {
           {screen === 'lang' && (
             <motion.main key="lang" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex min-h-dvh flex-col items-center justify-center gap-5 px-6">
               <h1 className="text-4xl font-extrabold text-terracotta">पक्की ज़ुबान</h1>
-              <p className="text-xl text-indigo/70">भाषा चुनिए · భాష ఎంచుకోండి</p>
-              {(
-                [
-                  ['hi', 'हिंदी'],
-                  ['te', 'తెలుగు'],
-                ] as const
-              ).map(([l, label]) => (
+              <p className="text-center text-xl text-indigo/70">Choose language · भाषा चुनिए · భాష ఎంచుకోండి</p>
+              {LANGS.map(([l, label]) => (
                 <button key={l} onClick={() => chooseLang(l)} className="min-h-20 w-full rounded-3xl bg-marigold text-3xl font-bold text-indigo shadow-sm active:scale-[0.98]">
                   {label}
                 </button>
@@ -241,13 +250,18 @@ export default function App() {
                     <span className={`h-2.5 w-2.5 rounded-full ${backedUp ? 'bg-leaf' : 'bg-marigold'}`} />
                     {backedUp ? s.ui.backedUp : s.ui.onPhone}
                   </span>
-                  <button
-                    onClick={() => update((d) => ({ ...d, lang: lang === 'hi' ? 'te' : 'hi' }))}
-                    className="min-h-11 rounded-full border border-sand bg-white/70 px-4 text-lg font-semibold"
-                    aria-label="Change language"
+                  <select
+                    value={lang}
+                    onChange={(e) => changeLang(e.target.value as Lang)}
+                    className="min-h-11 rounded-full border border-sand bg-white/70 px-3 text-lg font-semibold"
+                    aria-label="Language"
                   >
-                    {lang === 'hi' ? 'తెలుగు' : 'हिंदी'}
-                  </button>
+                    {LANGS.map(([code, label]) => (
+                      <option key={code} value={code}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </header>
 

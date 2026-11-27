@@ -84,6 +84,31 @@ describe('answers', () => {
   })
 })
 
+describe('English', () => {
+  it('reads an English deal', () => {
+    expect(parseDeal('Verma contractor, Sector 62 site, 600 rupees a day')).toEqual({ contractor: 'Verma', site: 'Sector 62', rate: 600 })
+    expect(parseDeal('Working for Sharma contractor at Green Park site for 700 rupees per day')).toEqual({ contractor: 'Sharma', site: 'Green Park', rate: 700 })
+  })
+  it('understands English answers', () => {
+    expect(parseYesNo("yes that's right")).toBe(true)
+    expect(parseYesNo('agreed')).toBe(true)
+    expect(parseYesNo('not right')).toBe(false)
+    expect(parseDay('I worked a full day')).toBe(1)
+    expect(parseDay('half day')).toBe(0.5)
+    expect(parseDay('no work today')).toBe(0)
+    expect(parseAdvance('I took 200 advance')).toBe(200)
+    expect(parseAdvance('I borrowed three hundred')).toBe(300)
+  })
+  it('routes English sentences', () => {
+    expect(detectIntent('how much am I owed')).toBe('payday')
+    expect(detectIntent('I worked a full day today')).toBe('checkin')
+    expect(detectIntent('send a complaint')).toBe('complaint')
+    expect(detectIntent('new deal')).toBe('newdeal')
+    expect(detectIntent("that's wrong, undo it")).toBe('fix')
+    expect(detectIntent('I took 200 advance')).toBe('advance')
+  })
+})
+
 describe('phone numbers', () => {
   it('reads a number spoken as digits, with or without the country code', () => {
     expect(parsePhone('98765 43210')).toBe('9876543210')

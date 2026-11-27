@@ -1,4 +1,4 @@
-export type Lang = 'hi' | 'te'
+export type Lang = 'en' | 'hi' | 'te'
 
 export type ClipRole = 'deal' | 'contractor' | 'witness'
 

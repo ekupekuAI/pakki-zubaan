@@ -18,8 +18,16 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-button {
+button,
+select {
   cursor: pointer;
+}
+
+/* Telugu and Devanagari have tall marks above and below the line; give them room. */
+:lang(te) p,
+:lang(te) button,
+:lang(hi) p {
+  line-height: 1.55;
 }
 
 /* Block-print border: a row of terracotta and marigold dots. */
