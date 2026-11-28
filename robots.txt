@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ekupekuai.github.io/pakki-zubaan/sitemap.xml
