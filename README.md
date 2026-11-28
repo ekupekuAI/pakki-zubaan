@@ -78,3 +78,13 @@ The parsing and wage maths are unit-tested. To walk through the flows without a 
 - **A recording is evidence, not a court document.** Indian courts ask for a certificate with electronic records. The slip is designed for helplines and union workers, who settle most wage disputes.
 - **The contractor may refuse to speak.** The app still works as the worker's own spoken diary.
 - **Backups have no login yet.** Each phone's random device id is the key to its backup.
+
+## Live site
+
+A static copy runs at https://ekupekuai.github.io/pakki-zubaan/ (GitHub Pages). It has no server behind it, so records stay on the phone and are not backed up there. To rebuild it:
+
+```
+VITE_BASE=/pakki-zubaan/ SITE_URL=https://ekupekuai.github.io/pakki-zubaan npx vite build --outDir dist-pages
+```
+
+The contents of `dist-pages` go to the `gh-pages` branch.

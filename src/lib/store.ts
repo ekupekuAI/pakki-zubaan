@@ -103,7 +103,7 @@ export async function backup(data: Data): Promise<boolean> {
   const deals = data.deals.filter((d) => !d.sample).map(({ contractorPhone: _phone, ...rest }) => rest)
   if (!deals.length || !navigator.onLine) return false
   try {
-    const res = await fetch('/api/sync', {
+    const res = await fetch(`${import.meta.env.BASE_URL}api/sync`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ deviceId: data.deviceId, deals }),
@@ -116,7 +116,7 @@ export async function backup(data: Data): Promise<boolean> {
 
 export async function helplineNumber(): Promise<string> {
   try {
-    const res = await fetch('/api/config')
+    const res = await fetch(`${import.meta.env.BASE_URL}api/config`)
     return res.ok ? ((await res.json()).helpline as string) || '' : ''
   } catch {
     return ''

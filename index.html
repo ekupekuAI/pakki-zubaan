@@ -4,16 +4,36 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#FFF8EC" />
-    <meta name="description" content="Pakki Zubaan keeps a spoken record of the wage a daily-wage worker was promised." />
+    <title>Pakki Zubaan · पक्की ज़ुबान · A spoken record of your wage</title>
+    <meta name="description" content="Pakki Zubaan is a free voice app for daily-wage workers. Say the wage you were promised in Hindi, Telugu or English, and keep the record until payday." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Pakki Zubaan · पक्की ज़ुबान" />
+    <meta property="og:description" content="A spoken record of the wage a daily-wage worker was promised. Works by voice in Hindi, Telugu and English." />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&family=Noto+Sans+Telugu:wght@400;600;700;800&display=swap" rel="stylesheet" />
-    <title>पक्की ज़ुबान · Pakki Zubaan</title>
+    <style>
+      /* First paint, before the app's own code has loaded. Matches the opening screen. */
+      html, body { margin: 0; background: #fff8ec; color: #1e3a5f; }
+      .first-paint { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 24px 12dvh; box-sizing: border-box; text-align: center; font-family: "Mukta", "Nirmala UI", system-ui, sans-serif; }
+      .first-paint h1 { margin: 0; font-size: 3rem; line-height: 1; font-weight: 800; color: #c2552d; }
+      .first-paint p { margin: 8px 0 0; font-size: 1.5rem; opacity: 0.8; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="first-paint">
+        <h1>पक्की ज़ुबान</h1>
+        <p>जो बोला, वही पक्का</p>
+      </main>
+    </div>
+    <noscript>
+      <p style="padding: 24px; font-family: system-ui, sans-serif">
+        Pakki Zubaan keeps a spoken record of the wage a daily-wage worker was promised. It works by voice in Hindi, Telugu and English, and needs JavaScript to run. Please turn JavaScript on, or open this page in Chrome.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
